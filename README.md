@@ -16,6 +16,9 @@ The public server covers:
   sole proprietors, freelancers, Grab drivers and e-commerce sellers.
 - YA2026 source-verified planning changes, with filing fields blocked until
   HASiL publishes the official form and explanatory notes.
+- YA2025 and YA2026 estimates from the figures you state: income tax with any
+  refund or balance after PCB, LHDN reliefs and their limits, and the tax unused
+  relief could save.
 
 Endpoint: `https://www.cukaimax.com/.well-known/mcp`
 
@@ -107,7 +110,6 @@ Agent Plugins manifests.
 
 Discover, inspect, and connect the same hosted MCP through the
 [CukaiMax Smithery listing](https://smithery.ai/servers/jakzaizzat/cukaimax-tax-authority).
-Smithery has indexed all five read-only tools and eight public resources.
 The official registry release is also indexed as a hosted connector on
 [Glama](https://glama.ai/mcp/connectors/io.github.jakzaizzat/cukaimax-tax-authority)
 and as an open-source server at
@@ -133,6 +135,7 @@ The public listing is available on
 - What records should a Grab driver keep for deductible expenses?
 - Which YA2025 Form B worksheets apply to an e-commerce seller?
 - Check whether my fictional Form B example is ready for manual preparation.
+- How much tax will I pay for YA2025 on a RM6,000 monthly salary?
 - What is confirmed for YA2026, and what is still blocked pending HASiL forms?
 
 ## Safety and privacy
