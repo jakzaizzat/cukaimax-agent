@@ -1,17 +1,17 @@
 {
   "source": "https://www.cukaimax.com/.well-known/mcp",
-  "exportedAt": "2026-08-30",
+  "exportedAt": "2026-12-25",
   "serverInfo": {
     "name": "cukaimax-tax-authority",
     "version": "2026-07-31"
   },
-  "instructions": "Use this server for source-linked Malaysian individual tax rules. YA2025 Form BE is source-verified by CukaiMax and supports deterministic drafts; YA2025 Form B is source-verified for authority search and preparation-readiness checks, not calculation; YA2026 contains source-verified planning changes but no return fields until official forms exist. Every tool result includes a privacy-safe audit event with immutable release, rule, and source references. Pass the returned event ID into the next audit context to create a replayable chain. Source verification is not official HASiL approval and output is never filed or submitted to MyTax.",
+  "instructions": "Use this server for Malaysian individual income tax: estimates and source-linked rules. calculate_malaysia_tax estimates a resident's tax for a year from the income and reliefs the user states, lookup_lhdn_reliefs lists the reliefs with their limits, and estimate_unused_relief_savings shows what unused relief room could save; they read no account and store nothing. YA2025 Form BE is source-verified by CukaiMax and supports deterministic drafts; YA2025 Form B is source-verified for authority search and preparation-readiness checks, not calculation; YA2026 contains source-verified planning changes but no return fields until official forms exist. Every rules tool result includes a privacy-safe audit event with immutable release, rule, and source references. Pass the returned event ID into the next audit context to create a replayable chain. Source verification is not official HASiL approval and output is never filed or submitted to MyTax.",
   "capabilities": {
     "tools": {
-      "listChanged": true
+      "listChanged": false
     },
     "resources": {
-      "listChanged": true
+      "listChanged": false
     }
   },
   "tools": [
@@ -54,6 +54,236 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "releases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "taxYear": {
+                  "type": "integer",
+                  "minimum": 2000,
+                  "maximum": 2100
+                },
+                "formType": {
+                  "type": "string",
+                  "enum": [
+                    "BE",
+                    "B"
+                  ]
+                },
+                "version": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "verified",
+                    "superseded"
+                  ]
+                },
+                "capabilities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "knownLimitations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "taxYear",
+                "formType",
+                "version",
+                "status",
+                "capabilities",
+                "knownLimitations"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "audit": {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "type": "string",
+                "const": "1.0"
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "runId": {
+                "type": "string"
+              },
+              "sequence": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "previousEventId": {
+                "type": "string"
+              },
+              "occurredAt": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "list_tax_authority_releases",
+                  "get_tax_authority_release",
+                  "search_tax_authority",
+                  "prepare_be_2025_draft",
+                  "assess_form_b_2025_readiness"
+                ]
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "error"
+                ]
+              },
+              "inputFingerprint": {
+                "type": "string"
+              },
+              "outputFingerprint": {
+                "type": "string"
+              },
+              "release": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "verified",
+                      "superseded"
+                    ]
+                  },
+                  "taxYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "formType": {
+                    "type": "string",
+                    "enum": [
+                      "BE",
+                      "B"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "version",
+                  "status",
+                  "taxYear",
+                  "formType"
+                ],
+                "additionalProperties": false
+              },
+              "ruleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "retrievedAt": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "retrievedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "privacy": {
+                "type": "object",
+                "properties": {
+                  "rawPromptStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "rawPayloadStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "directIdentifiersStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "projectionPolicy": {
+                    "type": "string",
+                    "const": "authority-metadata-only"
+                  }
+                },
+                "required": [
+                  "rawPromptStored",
+                  "rawPayloadStored",
+                  "directIdentifiersStored",
+                  "projectionPolicy"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "eventId",
+              "runId",
+              "sequence",
+              "occurredAt",
+              "operation",
+              "outcome",
+              "inputFingerprint",
+              "outputFingerprint",
+              "ruleIds",
+              "sources",
+              "privacy"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "releases",
+          "audit"
+        ],
+        "additionalProperties": false
       }
     },
     {
@@ -66,15 +296,12 @@
         "properties": {
           "taxYear": {
             "default": 2025,
-            "anyOf": [
-              {
-                "type": "number",
-                "const": 2025
-              },
-              {
-                "type": "number",
-                "const": 2026
-              }
+            "description": "Year of assessment. Defaults to 2025, the latest year with filing rules; later years are planning guidance.",
+            "type": "number",
+            "enum": [
+              2027,
+              2026,
+              2025
             ]
           },
           "formType": {
@@ -121,6 +348,366 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "release": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "taxYear": {
+                "type": "integer",
+                "minimum": 2000,
+                "maximum": 2100
+              },
+              "formType": {
+                "type": "string",
+                "enum": [
+                  "BE",
+                  "B"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "verified",
+                  "superseded"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "taxYear": {
+                      "type": "integer",
+                      "minimum": 2000,
+                      "maximum": 2100
+                    },
+                    "formType": {
+                      "type": "string",
+                      "enum": [
+                        "BE",
+                        "B"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "guidance": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "fieldIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "citations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "sourceId": {
+                            "type": "string"
+                          },
+                          "locator": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sourceId",
+                          "locator"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "taxYear",
+                    "formType",
+                    "title",
+                    "summary",
+                    "guidance",
+                    "fieldIds",
+                    "citations"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "knownLimitations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "taxYear",
+              "formType",
+              "status",
+              "title",
+              "sourceIds",
+              "rules",
+              "knownLimitations"
+            ],
+            "additionalProperties": {}
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "retrievedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "url",
+                "retrievedAt"
+              ],
+              "additionalProperties": {}
+            }
+          },
+          "validation": {
+            "type": "object",
+            "properties": {
+              "valid": {
+                "type": "boolean"
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "valid",
+              "issues"
+            ],
+            "additionalProperties": false
+          },
+          "audit": {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "type": "string",
+                "const": "1.0"
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "runId": {
+                "type": "string"
+              },
+              "sequence": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "previousEventId": {
+                "type": "string"
+              },
+              "occurredAt": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "list_tax_authority_releases",
+                  "get_tax_authority_release",
+                  "search_tax_authority",
+                  "prepare_be_2025_draft",
+                  "assess_form_b_2025_readiness"
+                ]
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "error"
+                ]
+              },
+              "inputFingerprint": {
+                "type": "string"
+              },
+              "outputFingerprint": {
+                "type": "string"
+              },
+              "release": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "verified",
+                      "superseded"
+                    ]
+                  },
+                  "taxYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "formType": {
+                    "type": "string",
+                    "enum": [
+                      "BE",
+                      "B"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "version",
+                  "status",
+                  "taxYear",
+                  "formType"
+                ],
+                "additionalProperties": false
+              },
+              "ruleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "retrievedAt": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "retrievedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "privacy": {
+                "type": "object",
+                "properties": {
+                  "rawPromptStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "rawPayloadStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "directIdentifiersStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "projectionPolicy": {
+                    "type": "string",
+                    "const": "authority-metadata-only"
+                  }
+                },
+                "required": [
+                  "rawPromptStored",
+                  "rawPayloadStored",
+                  "directIdentifiersStored",
+                  "projectionPolicy"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "eventId",
+              "runId",
+              "sequence",
+              "occurredAt",
+              "operation",
+              "outcome",
+              "inputFingerprint",
+              "outputFingerprint",
+              "ruleIds",
+              "sources",
+              "privacy"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "release",
+          "sources",
+          "validation",
+          "audit"
+        ],
+        "additionalProperties": false
       }
     },
     {
@@ -134,19 +721,17 @@
           "query": {
             "type": "string",
             "minLength": 1,
+            "maxLength": 200,
             "description": "Tax topic, Form BE field, or TaxBrain category"
           },
           "taxYear": {
             "default": 2025,
-            "anyOf": [
-              {
-                "type": "number",
-                "const": 2025
-              },
-              {
-                "type": "number",
-                "const": 2026
-              }
+            "description": "Year of assessment. Defaults to 2025, the latest year with filing rules; later years are planning guidance.",
+            "type": "number",
+            "enum": [
+              2027,
+              2026,
+              2025
             ]
           },
           "formType": {
@@ -196,6 +781,292 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "releaseId": {
+            "type": "string"
+          },
+          "releaseVersion": {
+            "type": "string"
+          },
+          "authorityStatus": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "verified",
+              "superseded"
+            ]
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "taxYear": {
+                  "type": "integer",
+                  "minimum": 2000,
+                  "maximum": 2100
+                },
+                "formType": {
+                  "type": "string",
+                  "enum": [
+                    "BE",
+                    "B"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "guidance": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "fieldIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "citations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "sourceId": {
+                        "type": "string"
+                      },
+                      "locator": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "sourceId",
+                      "locator"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "retrievedAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "url",
+                      "retrievedAt"
+                    ],
+                    "additionalProperties": {}
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "taxYear",
+                "formType",
+                "title",
+                "summary",
+                "guidance",
+                "fieldIds",
+                "citations",
+                "sources"
+              ],
+              "additionalProperties": {}
+            }
+          },
+          "audit": {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "type": "string",
+                "const": "1.0"
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "runId": {
+                "type": "string"
+              },
+              "sequence": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "previousEventId": {
+                "type": "string"
+              },
+              "occurredAt": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "list_tax_authority_releases",
+                  "get_tax_authority_release",
+                  "search_tax_authority",
+                  "prepare_be_2025_draft",
+                  "assess_form_b_2025_readiness"
+                ]
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "error"
+                ]
+              },
+              "inputFingerprint": {
+                "type": "string"
+              },
+              "outputFingerprint": {
+                "type": "string"
+              },
+              "release": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "verified",
+                      "superseded"
+                    ]
+                  },
+                  "taxYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "formType": {
+                    "type": "string",
+                    "enum": [
+                      "BE",
+                      "B"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "version",
+                  "status",
+                  "taxYear",
+                  "formType"
+                ],
+                "additionalProperties": false
+              },
+              "ruleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "retrievedAt": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "retrievedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "privacy": {
+                "type": "object",
+                "properties": {
+                  "rawPromptStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "rawPayloadStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "directIdentifiersStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "projectionPolicy": {
+                    "type": "string",
+                    "const": "authority-metadata-only"
+                  }
+                },
+                "required": [
+                  "rawPromptStored",
+                  "rawPayloadStored",
+                  "directIdentifiersStored",
+                  "projectionPolicy"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "eventId",
+              "runId",
+              "sequence",
+              "occurredAt",
+              "operation",
+              "outcome",
+              "inputFingerprint",
+              "outputFingerprint",
+              "ruleIds",
+              "sources",
+              "privacy"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "releaseId",
+          "releaseVersion",
+          "authorityStatus",
+          "rules",
+          "audit"
+        ],
+        "additionalProperties": false
       }
     },
     {
@@ -237,7 +1108,7 @@
             "description": "Form BE A6 assessment-type code selected by the taxpayer"
           },
           "assessmentIssuedInTaxpayerName": {
-            "description": "Required for A6 code 1 or 2; true only when the joint assessment is issued in this taxpayer\u2019s name",
+            "description": "Required for A6 code 1 or 2; true only when the joint assessment is issued in this taxpayer’s name",
             "type": "boolean"
           },
           "income": {
@@ -385,9 +1256,11 @@
             }
           },
           "inputBlockers": {
+            "maxItems": 50,
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 200
             }
           },
           "reliefEvaluation": {
@@ -402,17 +1275,20 @@
                 "minimum": 0
               },
               "reliefResults": {
+                "maxItems": 100,
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
                     "categoryId": {
                       "type": "string",
-                      "minLength": 1
+                      "minLength": 1,
+                      "maxLength": 100
                     },
                     "lhdnCode": {
                       "type": "string",
-                      "minLength": 1
+                      "minLength": 1,
+                      "maxLength": 50
                     },
                     "claimableAmount": {
                       "type": "number",
@@ -481,6 +1357,302 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "object",
+            "properties": {
+              "releaseId": {
+                "type": "string"
+              },
+              "releaseVersion": {
+                "type": "string"
+              },
+              "authorityStatus": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "verified",
+                  "superseded"
+                ]
+              },
+              "taxYear": {
+                "type": "integer",
+                "minimum": 2000,
+                "maximum": 2100
+              },
+              "formType": {
+                "type": "string",
+                "const": "BE"
+              },
+              "calculationComplete": {
+                "type": "boolean"
+              },
+              "filingReady": {
+                "type": "boolean"
+              },
+              "fields": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ready",
+                        "not_applicable",
+                        "missing",
+                        "review_required"
+                      ]
+                    },
+                    "explanation": {
+                      "type": "string"
+                    },
+                    "ruleIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "value",
+                    "status",
+                    "explanation",
+                    "ruleIds"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "blockers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "releaseId",
+              "releaseVersion",
+              "authorityStatus",
+              "taxYear",
+              "formType",
+              "calculationComplete",
+              "filingReady",
+              "fields",
+              "blockers",
+              "warnings",
+              "sourceIds"
+            ],
+            "additionalProperties": {}
+          },
+          "audit": {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "type": "string",
+                "const": "1.0"
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "runId": {
+                "type": "string"
+              },
+              "sequence": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "previousEventId": {
+                "type": "string"
+              },
+              "occurredAt": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "list_tax_authority_releases",
+                  "get_tax_authority_release",
+                  "search_tax_authority",
+                  "prepare_be_2025_draft",
+                  "assess_form_b_2025_readiness"
+                ]
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "error"
+                ]
+              },
+              "inputFingerprint": {
+                "type": "string"
+              },
+              "outputFingerprint": {
+                "type": "string"
+              },
+              "release": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "verified",
+                      "superseded"
+                    ]
+                  },
+                  "taxYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "formType": {
+                    "type": "string",
+                    "enum": [
+                      "BE",
+                      "B"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "version",
+                  "status",
+                  "taxYear",
+                  "formType"
+                ],
+                "additionalProperties": false
+              },
+              "ruleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "retrievedAt": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "retrievedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "privacy": {
+                "type": "object",
+                "properties": {
+                  "rawPromptStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "rawPayloadStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "directIdentifiersStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "projectionPolicy": {
+                    "type": "string",
+                    "const": "authority-metadata-only"
+                  }
+                },
+                "required": [
+                  "rawPromptStored",
+                  "rawPayloadStored",
+                  "directIdentifiersStored",
+                  "projectionPolicy"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "eventId",
+              "runId",
+              "sequence",
+              "occurredAt",
+              "operation",
+              "outcome",
+              "inputFingerprint",
+              "outputFingerprint",
+              "ruleIds",
+              "sources",
+              "privacy"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "draft",
+          "audit"
+        ],
+        "additionalProperties": false
       }
     },
     {
@@ -615,6 +1787,820 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "readiness": {
+            "type": "object",
+            "properties": {
+              "releaseId": {
+                "type": "string"
+              },
+              "releaseVersion": {
+                "type": "string"
+              },
+              "authorityStatus": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "verified",
+                  "superseded"
+                ]
+              },
+              "taxYear": {
+                "type": "integer",
+                "minimum": 2000,
+                "maximum": 2100
+              },
+              "formType": {
+                "type": "string",
+                "const": "B"
+              },
+              "inSupportedScope": {
+                "type": "boolean"
+              },
+              "readyForManualPreparation": {
+                "type": "boolean"
+              },
+              "filingReady": {
+                "type": "boolean",
+                "const": false
+              },
+              "blockers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "requiredWorksheets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "releaseId",
+              "releaseVersion",
+              "authorityStatus",
+              "taxYear",
+              "formType",
+              "inSupportedScope",
+              "readyForManualPreparation",
+              "filingReady",
+              "blockers",
+              "warnings",
+              "requiredWorksheets",
+              "sourceIds"
+            ],
+            "additionalProperties": {}
+          },
+          "audit": {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "type": "string",
+                "const": "1.0"
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "runId": {
+                "type": "string"
+              },
+              "sequence": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "previousEventId": {
+                "type": "string"
+              },
+              "occurredAt": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "list_tax_authority_releases",
+                  "get_tax_authority_release",
+                  "search_tax_authority",
+                  "prepare_be_2025_draft",
+                  "assess_form_b_2025_readiness"
+                ]
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "error"
+                ]
+              },
+              "inputFingerprint": {
+                "type": "string"
+              },
+              "outputFingerprint": {
+                "type": "string"
+              },
+              "release": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "verified",
+                      "superseded"
+                    ]
+                  },
+                  "taxYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "formType": {
+                    "type": "string",
+                    "enum": [
+                      "BE",
+                      "B"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "version",
+                  "status",
+                  "taxYear",
+                  "formType"
+                ],
+                "additionalProperties": false
+              },
+              "ruleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "retrievedAt": {
+                      "type": "string"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "retrievedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "privacy": {
+                "type": "object",
+                "properties": {
+                  "rawPromptStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "rawPayloadStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "directIdentifiersStored": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "projectionPolicy": {
+                    "type": "string",
+                    "const": "authority-metadata-only"
+                  }
+                },
+                "required": [
+                  "rawPromptStored",
+                  "rawPayloadStored",
+                  "directIdentifiersStored",
+                  "projectionPolicy"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "eventId",
+              "runId",
+              "sequence",
+              "occurredAt",
+              "operation",
+              "outcome",
+              "inputFingerprint",
+              "outputFingerprint",
+              "ruleIds",
+              "sources",
+              "privacy"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "readiness",
+          "audit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "calculate_malaysia_tax",
+      "title": "Calculate Malaysian income tax",
+      "description": "Estimate a Malaysian tax-resident individual's income tax for a year of assessment from the income and reliefs the user states: chargeable income, tax by band, rebates, tax payable, effective and marginal rate, and with PCB the refund or balance at filing. Use it for \"how much tax will I pay on RM X\". Individual relief is added automatically; each stated relief is cut to its limit. It does not check relief conditions, store anything or file a return.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "taxYear": {
+            "default": 2026,
+            "description": "Year of assessment: the calendar year the income is earned (YA 2025 is filed in 2026). Defaults to the current year.",
+            "type": "number",
+            "enum": [
+              2027,
+              2026,
+              2025
+            ]
+          },
+          "annualIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000,
+            "description": "Total taxable income for the year in RM before reliefs: salary, bonus, allowances and any other taxable income."
+          },
+          "reliefs": {
+            "default": [],
+            "description": "Reliefs the user says apply, with what they paid. Individual relief is added automatically. Leave out any relief the user has not confirmed.",
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "Relief id from lookup_lhdn_reliefs, e.g. \"lifestyle_books_internet_devices_relief\"."
+                },
+                "amount": {
+                  "description": "RM paid or contributed in the year. The relief limit is applied for you.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "count": {
+                  "description": "For a per-child relief only: how many children qualify.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 30
+                }
+              },
+              "required": [
+                "categoryId"
+              ]
+            }
+          },
+          "zakatPaid": {
+            "description": "Zakat or fitrah paid in the year (RM); it is rebated against tax.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "pcbPaid": {
+            "description": "Monthly tax deduction (PCB/MTD) the employer already took for the year (RM), to show the refund or balance.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "annualIncome"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "taxYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2100
+          },
+          "summary": {
+            "type": "string"
+          },
+          "annualIncome": {
+            "type": "number"
+          },
+          "reliefs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "stated": {
+                  "type": "number"
+                },
+                "annualCap": {
+                  "type": "number"
+                },
+                "claimable": {
+                  "type": "number"
+                },
+                "capped": {
+                  "type": "boolean"
+                },
+                "automatic": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "categoryId",
+                "name",
+                "stated",
+                "annualCap",
+                "claimable",
+                "capped",
+                "automatic"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "totalRelief": {
+            "type": "number"
+          },
+          "chargeableIncome": {
+            "type": "number"
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "number"
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ratePercent": {
+                  "type": "number"
+                },
+                "incomeInBand": {
+                  "type": "number"
+                },
+                "taxInBand": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "ratePercent",
+                "incomeInBand",
+                "taxInBand"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "taxBeforeRebates": {
+            "type": "number"
+          },
+          "rebates": {
+            "type": "object",
+            "properties": {
+              "individual": {
+                "type": "number"
+              },
+              "zakat": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "individual",
+              "zakat"
+            ],
+            "additionalProperties": false
+          },
+          "taxPayable": {
+            "type": "number"
+          },
+          "monthlyTax": {
+            "type": "number"
+          },
+          "effectiveRatePercent": {
+            "type": "number"
+          },
+          "marginalRatePercent": {
+            "type": "number"
+          },
+          "pcbPaid": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "number"
+          },
+          "rateSchedule": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contractVersion",
+          "taxYear",
+          "summary",
+          "annualIncome",
+          "reliefs",
+          "totalRelief",
+          "chargeableIncome",
+          "bands",
+          "taxBeforeRebates",
+          "rebates",
+          "taxPayable",
+          "monthlyTax",
+          "effectiveRatePercent",
+          "marginalRatePercent",
+          "pcbPaid",
+          "balance",
+          "rateSchedule",
+          "limitations",
+          "sourceUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lookup_lhdn_reliefs",
+      "title": "Look up LHDN tax reliefs",
+      "description": "List the personal tax reliefs LHDN (Malaysia's Inland Revenue Board) allows for a year of assessment, with each relief's annual limit, Form BE field, whether it is per child, any limit it shares, and whether receipts are needed. Filter with query, e.g. \"medical\". The relief ids feed calculate_malaysia_tax and estimate_unused_relief_savings.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "taxYear": {
+            "default": 2026,
+            "description": "Year of assessment: the calendar year the income is earned (YA 2025 is filed in 2026). Defaults to the current year.",
+            "type": "number",
+            "enum": [
+              2027,
+              2026,
+              2025
+            ]
+          },
+          "query": {
+            "description": "Optional words to filter by, e.g. \"medical\", \"child\", \"EPF\" or a Form BE field like \"G9\".",
+            "type": "string",
+            "maxLength": 100
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "taxYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2100
+          },
+          "summary": {
+            "type": "string"
+          },
+          "reliefs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "formBeField": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "annualCap": {
+                  "type": "number"
+                },
+                "perChild": {
+                  "type": "boolean"
+                },
+                "sharedLimit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "requiresReceipts": {
+                  "type": "boolean"
+                },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "authorityRuleIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "categoryId",
+                "name",
+                "description",
+                "formBeField",
+                "annualCap",
+                "perChild",
+                "sharedLimit",
+                "requiresReceipts",
+                "notes",
+                "authorityRuleIds"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contractVersion",
+          "taxYear",
+          "summary",
+          "reliefs",
+          "sourceUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "estimate_unused_relief_savings",
+      "title": "Estimate tax saved by unused relief",
+      "description": "For the income and reliefs the user states, show how much relief room is still unused in the reliefs asked about and how much tax claiming it would save, one by one and together. By default it checks books, internet and devices, and sports, which any resident can claim with receipts. A saving applies only if the user has qualifying expenses; it is not money owed back.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "taxYear": {
+            "default": 2026,
+            "description": "Year of assessment: the calendar year the income is earned (YA 2025 is filed in 2026). Defaults to the current year.",
+            "type": "number",
+            "enum": [
+              2027,
+              2026,
+              2025
+            ]
+          },
+          "annualIncome": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000,
+            "description": "Total taxable income for the year in RM before reliefs: salary, bonus, allowances and any other taxable income."
+          },
+          "reliefs": {
+            "default": [],
+            "description": "Reliefs the user says apply, with what they paid. Individual relief is added automatically. Leave out any relief the user has not confirmed.",
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "description": "Relief id from lookup_lhdn_reliefs, e.g. \"lifestyle_books_internet_devices_relief\"."
+                },
+                "amount": {
+                  "description": "RM paid or contributed in the year. The relief limit is applied for you.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "count": {
+                  "description": "For a per-child relief only: how many children qualify.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 30
+                }
+              },
+              "required": [
+                "categoryId"
+              ]
+            }
+          },
+          "zakatPaid": {
+            "description": "Zakat or fitrah paid in the year (RM); it is rebated against tax.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "categoryIds": {
+            "description": "Reliefs to check for unused room (ids from lookup_lhdn_reliefs). Defaults to the two any resident can claim with receipts: books, internet and devices, and sports.",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        },
+        "required": [
+          "annualIncome"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "number",
+            "const": 1
+          },
+          "taxYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2100
+          },
+          "summary": {
+            "type": "string"
+          },
+          "currentTaxPayable": {
+            "type": "number"
+          },
+          "reliefs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "annualCap": {
+                  "type": "number"
+                },
+                "claimed": {
+                  "type": "number"
+                },
+                "room": {
+                  "type": "number"
+                },
+                "taxSaving": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "categoryId",
+                "name",
+                "annualCap",
+                "claimed",
+                "room",
+                "taxSaving"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "combined": {
+            "type": "object",
+            "properties": {
+              "room": {
+                "type": "number"
+              },
+              "taxSaving": {
+                "type": "number"
+              },
+              "taxPayable": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "room",
+              "taxSaving",
+              "taxPayable"
+            ],
+            "additionalProperties": false
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contractVersion",
+          "taxYear",
+          "summary",
+          "currentTaxPayable",
+          "reliefs",
+          "combined",
+          "limitations",
+          "sourceUrl"
+        ],
+        "additionalProperties": false
       }
     }
   ],

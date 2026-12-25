@@ -1,6 +1,6 @@
 {
   "name": "cukaimax",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Source-linked Malaysian individual and sole-proprietor tax guidance.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
@@ -12,7 +12,10 @@
         "get_tax_authority_release",
         "search_tax_authority",
         "prepare_be_2025_draft",
-        "assess_form_b_2025_readiness"
+        "assess_form_b_2025_readiness",
+        "calculate_malaysia_tax",
+        "lookup_lhdn_reliefs",
+        "estimate_unused_relief_savings"
       ]
     }
   }
