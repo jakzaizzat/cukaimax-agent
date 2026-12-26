@@ -1,6 +1,6 @@
 ---
 name: cukaimax-tax-authority
-description: Research Malaysian individual tax rules, explain Form BE or Form B, prepare source-linked YA2025 Form BE drafts, assess public Form B preparation readiness, estimate YA2025 and YA2026 income tax and the tax unused relief could save, and plan for YA2026 through the CukaiMax MCP. Use when a user asks about Malaysian personal income tax, how much tax they will pay, HASiL reliefs and limits, YA2025 filing fields, Form B versus BE, business-record readiness, or YA2026 tax planning.
+description: Research Malaysian individual tax rules, explain Form BE or Form B, prepare source-linked YA2025 Form BE drafts, assess public Form B preparation readiness, estimate YA2025, YA2026 and YA2027 income tax and the tax unused relief could save, and plan for YA2026 through the CukaiMax MCP. Use when a user asks about Malaysian personal income tax, how much tax they will pay, HASiL reliefs and limits, YA2025 filing fields, Form B versus BE, business-record readiness, or YA2026 tax planning.
 ---
 
 # CukaiMax Tax Authority
@@ -46,9 +46,13 @@ RM amounts and child counts the user states.
 ## Estimates
 
 Use these three tools when the user asks how much, not what the rule says. They
-cover YA2025 and YA2026 for a Malaysian tax-resident individual, use only the
-figures the user states, and store nothing. Confirm the year and send `taxYear`
-every time; without it the tools use their default year.
+cover YA2025 and YA2026, and YA2027 from 1 January 2027, for a Malaysian
+tax-resident individual. They use only the figures the user states and store
+nothing.
+
+Confirm the year and send `taxYear` every time; without it the tools use the
+current calendar year. A return is filed the year after the income is earned, so
+someone filing in 2027 needs YA2026, not YA2027.
 
 1. Call `lookup_lhdn_reliefs` for the year's reliefs, their limits, and the
    relief ids the other two tools take. Filter with `query`, such as `medical`.
@@ -77,6 +81,10 @@ fields.
   Do not generate filing fields or a filing calculation until HASiL publishes the
   official YA2026 return form and explanatory notes. A YA2026 result from
   `calculate_malaysia_tax` is a planning estimate, not a filing calculation.
+- YA2027: only the estimate tools cover it. There is no YA2027 release to load,
+  search, or cite. Its rates and some relief limits differ from YA2026, so never
+  reuse one year's result for the other. When a result says the figures can still
+  change, tell the user.
 - Company tax, partnership filing, SST, payroll compliance, and direct MyTax
   submission are outside this skill.
 

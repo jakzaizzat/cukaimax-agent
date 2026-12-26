@@ -16,9 +16,9 @@ The public server covers:
   sole proprietors, freelancers, Grab drivers and e-commerce sellers.
 - YA2026 source-verified planning changes, with filing fields blocked until
   HASiL publishes the official form and explanatory notes.
-- YA2025 and YA2026 estimates from the figures you state: income tax with any
-  refund or balance after PCB, LHDN reliefs and their limits, and the tax unused
-  relief could save.
+- YA2025, YA2026 and, from 1 January 2027, YA2027 estimates from the figures you
+  state: income tax with any refund or balance after PCB, LHDN reliefs and their
+  limits, and the tax unused relief could save.
 
 Endpoint: `https://www.cukaimax.com/.well-known/mcp`
 
